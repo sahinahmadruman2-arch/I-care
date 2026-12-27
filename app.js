@@ -65,13 +65,11 @@ $$("[data-close]").forEach(b=>b.addEventListener("click",closeLayers));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLayers()});
 $("#checkoutForm").addEventListener("submit",e=>{
  e.preventDefault();if(!cart.length)return;
- const data=Object.fromEntries(new FormData(e.currentTarget).entries());
- const order={reference:"IC-"+Date.now().toString().slice(-7),customer:data,items:cart.map(x=>({...x,product:productById(x.id)?.name||"Frame"})),total:cart.reduce((s,x)=>s+(productById(x.id)?.price||0)*x.qty,0),createdAt:new Date().toISOString()};
+ const order={reference:"IC-"+Date.now().toString().slice(-7),items:cart.map(x=>({...x,product:productById(x.id)?.name||"Frame"})),total:cart.reduce((s,x)=>s+(productById(x.id)?.price||0)*x.qty,0),createdAt:new Date().toISOString()};
  const orders=safeRead("icare-demo-orders",[]);orders.push(order);localStorage.setItem("icare-demo-orders",JSON.stringify(orders));
  cart=[];persist();renderCart();e.currentTarget.reset();closeLayers();toast("Demo order "+order.reference+" saved on this device");
 });
 let pendingImage="";
-$("#productForm").photo?.addEventListener("change",()=>{});
 $("#productForm").elements.photo.addEventListener("change",e=>{
  const file=e.target.files[0];pendingImage="";
  if(!file)return;if(!file.type.startsWith("image/")){toast("Please choose an image file");return}
